@@ -1,48 +1,52 @@
-
-import { useState ,useEffect} from "react";
 import HomeFPort from "../../Components/HomeFPort/HomeFPort";
 import "./Home.css";
-
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 
 export function Home() {
-const[Coffee , SetCoffee]=useState([]);
+  const {
+    data: coffee = [],
+    isLoading,
+    error,
+  } = useQuery({
+    queryKey: ["coffee"],
+    queryFn: async () => {
+      const response = await fetch("https://api.sampleapis.com/coffee/hot");
+      return response.json();
+    },
+  });
+  if (isLoading) return <h1>Loading...</h1>;
 
-
- async function coffeeApi(){
-  try{
-    const response = await fetch("https://api.sampleapis.com/coffee/hot");
-    console.log(response);
-    const data = await response.json();
-    console.log(data.length);
-    return SetCoffee(data);
-
-  }catch(error){
-    console.log(error);
-  }
-}
-
-useEffect(()=>{
-coffeeApi();
-},[]);
+  if (error) return <h1>Something went wrong!</h1>;
 
   return (
     <>
-    <div className="MaincoffeeCard">
-      {Coffee?.map((c)=>(
-      <div className="coffeeCard" key={c.id}>
-      <img src={c.image || "/Images/dummy.jpg"} alt={c.title} className="coffeeCard_img1"/>
-      <h1 className="HomeP">{c.title}</h1>
-      <p className="HomeP1">{c.description}</p>
-      <ul>{Array.isArray(c.ingredients) &&
-       c?.ingredients.map((ingredients , index)=>(<li key={index}>{ingredients}</li>))}</ul>
-    </div>
-))}
+      <Link to="add-product">
+        <button className="hafsa-product-submit-btn ">Second last</button>
+      </Link>
 
+      <h1 className="MaincoffeeCard__P">Coffee Project</h1>
+      <div className="MaincoffeeCard">
+        {coffee?.map((c) => (
+          <div className="coffeeCard" key={c.id}>
+            <img
+              src={c.image || "/Images/dummy.jpg"}
+              alt={c.title}
+              className="coffeeCard_img1"
+            />
+            <h1 className="HomeP">{c.title}</h1>
+            <p className="HomeP1">{c.description}</p>
+            <ul>
+              {Array.isArray(c.ingredients) &&
+                c?.ingredients.map((ingredients, index) => (
+                  <li key={index}>{ingredients}</li>
+                ))}
+            </ul>
+          </div>
+        ))}
+      </div>
 
-
-    </div>
-    
-      <HomeFPort   coffee={Coffee}/>
-       </>
+      <HomeFPort coffee={coffee} />
+    </>
   );
 }
